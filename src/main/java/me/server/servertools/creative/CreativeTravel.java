@@ -2,21 +2,13 @@ package me.server.servertools.creative;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import me.server.servertools.config.ServerToolsConfig;
+import me.server.servertools.util.PlayerTeleport;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.Level;
 
 /**
  * Viajes entre survival y los mundos creativos.
@@ -39,7 +31,7 @@ public final class CreativeTravel {
 	public static void toggleCreative(ServerPlayer player) {
 		if (isOnCooldown(player)) return;
 
-		WorldKind current = WorldKind.of(currentDimension(player));
+		WorldKind current = WorldKind.of(PlayerTeleport.dimensionOf(player));
 		PlayerLocations.PlayerData data = PlayerLocations.get(player.getUUID());
 
 		if (current == WorldKind.SURVIVAL) {
@@ -56,7 +48,7 @@ public final class CreativeTravel {
 	public static void toggleCreativeNether(ServerPlayer player) {
 		if (isOnCooldown(player)) return;
 
-		WorldKind current = WorldKind.of(currentDimension(player));
+		WorldKind current = WorldKind.of(PlayerTeleport.dimensionOf(player));
 		PlayerLocations.PlayerData data = PlayerLocations.get(player.getUUID());
 
 		switch (current) {
@@ -98,12 +90,12 @@ public final class CreativeTravel {
 	 */
 	private static boolean travel(ServerPlayer player, PlayerLocations.PlayerData data, WorldKind from, WorldKind to) {
 		SavedLocation destination = data.get(to).orElseGet(to::defaultLocation);
-		ServerLevel level = findLevel(player, destination.dimension());
+		ServerLevel level = PlayerTeleport.findLevel(player.level().getServer(), destination.dimension());
 
 		if (level == null && data.get(to).isPresent()) {
 			// La dimensión guardada ya no existe: se usa la posición por defecto.
 			destination = to.defaultLocation();
-			level = findLevel(player, destination.dimension());
+			level = PlayerTeleport.findLevel(player.level().getServer(), destination.dimension());
 		}
 		if (level == null) {
 			player.sendSystemMessage(Component.literal("No se encuentra la dimensión " + destination.dimension() + ". Avisa a un admin.").withStyle(ChatFormatting.RED));
@@ -111,27 +103,20 @@ public final class CreativeTravel {
 		}
 
 		data.set(from, SavedLocation.of(player));
-		teleport(player, level, destination);
+		PlayerTeleport.teleport(player, level, destination);
 		PlayerLocations.save();
 		return true;
 	}
 
-	/** Igual que hace /tp de vanilla. */
-	private static void teleport(ServerPlayer player, ServerLevel level, SavedLocation to) {
-		player.teleportTo(level, to.x(), to.y(), to.z(), Set.of(), to.yaw(), to.pitch(), true);
-		if (!player.isFallFlying()) {
-			player.setDeltaMovement(player.getDeltaMovement().multiply(1.0, 0.0, 1.0));
-			player.setOnGround(true);
-		}
+	private static void finish(ServerPlayer player, Component message) {
+		startCooldown(player);
+		PlayerTeleport.playSound(player);
+		player.sendSystemMessage(message);
 	}
 
-	private static void finish(ServerPlayer player, Component message) {
+	/** Empieza la espera entre viajes. También la usa /ctp cuando trae a alguien desde survival. */
+	public static void startCooldown(ServerPlayer player) {
 		COOLDOWNS.put(player.getUUID(), player.level().getServer().getTickCount() + ServerToolsConfig.get().creative.cooldownTicks);
-		// Solo lo oye el jugador, como el "playsound ... @s" del datapack.
-		player.connection.send(new ClientboundSoundPacket(
-				BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ENDERMAN_TELEPORT), SoundSource.PLAYERS,
-				player.getX(), player.getY(), player.getZ(), 1.0f, 1.0f, player.getRandom().nextLong()));
-		player.sendSystemMessage(message);
 	}
 
 	/** Al parar el servidor el contador de ticks vuelve a empezar, así que se olvidan las esperas. */
@@ -139,23 +124,13 @@ public final class CreativeTravel {
 		COOLDOWNS.clear();
 	}
 
-	private static boolean isOnCooldown(ServerPlayer player) {
+	/** Si el jugador todavía tiene que esperar, se lo dice y devuelve true. */
+	public static boolean isOnCooldown(ServerPlayer player) {
 		Integer until = COOLDOWNS.get(player.getUUID());
 		if (until != null && player.level().getServer().getTickCount() < until) {
 			player.sendSystemMessage(Component.literal("Espera unos segundos antes de volver a usarlo.").withStyle(ChatFormatting.RED));
 			return true;
 		}
 		return false;
-	}
-
-	private static String currentDimension(ServerPlayer player) {
-		return player.level().dimension().identifier().toString();
-	}
-
-	private static ServerLevel findLevel(ServerPlayer player, String dimension) {
-		Identifier id = Identifier.tryParse(dimension);
-		if (id == null) return null;
-		ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
-		return player.level().getServer().getLevel(key);
 	}
 }

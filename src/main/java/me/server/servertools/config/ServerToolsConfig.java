@@ -32,6 +32,7 @@ public final class ServerToolsConfig {
 
 	public PortalLock portalLock = new PortalLock();
 	public Creative creative = new Creative();
+	public Ctp ctp = new Ctp();
 
 	public static ServerToolsConfig get() {
 		return instance;
@@ -69,8 +70,10 @@ public final class ServerToolsConfig {
 	private ServerToolsConfig normalize() {
 		if (portalLock == null) portalLock = new PortalLock();
 		if (creative == null) creative = new Creative();
+		if (ctp == null) ctp = new Ctp();
 		portalLock.normalize();
 		creative.normalize();
+		ctp.normalize();
 		return this;
 	}
 
@@ -97,6 +100,9 @@ public final class ServerToolsConfig {
 		public String overworld = "m:creativo";
 		/** Dimensión creativa del Nether. */
 		public String nether = "m:creativo_nether";
+		/** Nombres de los dos mundos en los mensajes ("al creativo", "en el nether creativo"...). */
+		public String overworldName = "creativo";
+		public String netherName = "nether creativo";
 		/** Dónde aparece un jugador la primera vez que va a cada mundo. */
 		public Location defaultCreative = new Location("m:creativo", 0.5, 100.0, 0.5);
 		public Location defaultCreativeNether = new Location("m:creativo_nether", 0.5, 100.0, 0.5);
@@ -108,10 +114,21 @@ public final class ServerToolsConfig {
 		private void normalize() {
 			if (overworld == null) overworld = "m:creativo";
 			if (nether == null) nether = "m:creativo_nether";
+			if (overworldName == null) overworldName = "creativo";
+			if (netherName == null) netherName = "nether creativo";
 			if (defaultCreative == null) defaultCreative = new Location(overworld, 0.5, 100.0, 0.5);
 			if (defaultCreativeNether == null) defaultCreativeNether = new Location(nether, 0.5, 100.0, 0.5);
 			if (defaultSurvival == null) defaultSurvival = new Location("minecraft:overworld", 0.5, 184.0, 0.5);
 			if (cooldownTicks < 0) cooldownTicks = 0;
+		}
+	}
+
+	public static final class Ctp {
+		/** Segundos que tiene un jugador para aceptar una petición de /ctp. */
+		public int requestTimeoutSeconds = 60;
+
+		private void normalize() {
+			if (requestTimeoutSeconds <= 0) requestTimeoutSeconds = 60;
 		}
 	}
 
