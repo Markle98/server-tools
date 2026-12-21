@@ -37,6 +37,16 @@ public enum WorldKind {
 		return this != SURVIVAL;
 	}
 
+	/** Nombre para los mensajes: "creativo", "nether creativo" o "survival". */
+	public String displayName() {
+		ServerToolsConfig.Creative config = ServerToolsConfig.get().creative;
+		return switch (this) {
+			case SURVIVAL -> "survival";
+			case CREATIVE -> config.overworldName;
+			case CREATIVE_NETHER -> config.netherName;
+		};
+	}
+
 	/** Posición a la que se va la primera vez, cuando no hay ninguna guardada. */
 	public SavedLocation defaultLocation() {
 		ServerToolsConfig.Creative config = ServerToolsConfig.get().creative;
