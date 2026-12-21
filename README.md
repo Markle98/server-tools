@@ -45,21 +45,3 @@ En las dimensiones de `portal_lock.blocked_dimensions` no funcionan los portales
 Los cambios se aplican al reiniciar el servidor.
 
 Las posiciones de los jugadores se guardan en `<mundo>/server-tools/player_locations.dat`.
-
-## Compilar
-
-Hace falta el JDK 25.
-
-- **IntelliJ IDEA:** abre la carpeta del proyecto, espera a que Gradle termine de importar y ejecuta la tarea `build` (panel Gradle → Tasks → build → build).
-- **Terminal:** `./gradlew build` (en Windows, `gradlew.bat build`).
-
-El jar queda en `build/libs/server-tools-<versión>.jar` (el que acaba en `-sources.jar` es el código fuente, no hace falta).
-
-Cada vez que subas cambios a GitHub, la acción de `.github/workflows/build.yml` compila el mod y deja el jar en la pestaña Actions.
-
-## Instalar en el servidor
-
-1. Quita `portal-lock-*.jar` de `mods/` y borra `config/portal-lock.json`. Server Tools no arranca si Portal Lock sigue instalado.
-2. Desinstala el datapack `dimtp`: ejecuta `/function dimtp:uninstall`, luego `/datapack disable "file/dimtp.zip"` y borra el zip de la carpeta `datapacks` del mundo.
-3. Copia el jar de Server Tools en `mods/` y reinicia.
-4. Revisa `config/server-tools.json` y reinicia otra vez si cambias algo.
