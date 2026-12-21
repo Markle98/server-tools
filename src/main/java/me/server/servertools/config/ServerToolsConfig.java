@@ -62,8 +62,7 @@ public final class ServerToolsConfig {
 			ServerTools.LOGGER.error("No se pudo guardar {}", path, e);
 		}
 
-		ServerTools.LOGGER.info("Portales bloqueados en: {}", instance.portalLock.blockedDimensions);
-		ServerTools.LOGGER.info("Portales del Nether permitidos en: {}", instance.portalLock.allowNetherPortals);
+		ServerTools.LOGGER.info("Portales del End bloqueados en: {}", instance.portalLock.blockedDimensions);
 	}
 
 	/** Rellena lo que falte con los valores por defecto y prepara los datos derivados. */
@@ -76,29 +75,20 @@ public final class ServerToolsConfig {
 	}
 
 	public static final class PortalLock {
-		/** Dimensiones donde no funcionan los portales (Nether, End y End gateways). */
+		/** Dimensiones donde no funcionan los portales del End ni los End gateways. */
 		public List<String> blockedDimensions = new ArrayList<>(List.of("m:creativo", "m:creativo_nether"));
-		/** De las dimensiones bloqueadas, en cuáles sí funcionan los portales del Nether. */
-		public List<String> allowNetherPortals = new ArrayList<>(List.of("m:creativo", "m:creativo_nether"));
 		/** Aviso que ve el jugador al entrar en un portal bloqueado. Vacío para no mostrar nada. */
 		public String message = "Los portales están desactivados en esta dimensión";
 
 		private transient Set<String> blockedSet = Set.of();
-		private transient Set<String> netherAllowedSet = Set.of();
 
 		public boolean isBlocked(String dimension) {
 			return blockedSet.contains(dimension);
 		}
 
-		public boolean isNetherPortalAllowed(String dimension) {
-			return netherAllowedSet.contains(dimension);
-		}
-
 		private void normalize() {
 			if (blockedDimensions == null) blockedDimensions = new ArrayList<>();
-			if (allowNetherPortals == null) allowNetherPortals = new ArrayList<>();
 			blockedSet = Set.copyOf(new HashSet<>(blockedDimensions));
-			netherAllowedSet = Set.copyOf(new HashSet<>(allowNetherPortals));
 		}
 	}
 

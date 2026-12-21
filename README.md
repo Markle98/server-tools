@@ -18,7 +18,7 @@ Los puede usar cualquier jugador.
 
 ## Bloqueo de portales
 
-En las dimensiones de `portal_lock.blocked_dimensions` no funcionan los portales del Nether, los del End ni los End gateways, para ninguna entidad. En las de `portal_lock.allow_nether_portals` sí funcionan los del Nether.
+En las dimensiones de `portal_lock.blocked_dimensions` no funcionan los portales del End ni los End gateways, para ninguna entidad.
 
 ## Configuración
 
@@ -28,8 +28,7 @@ En las dimensiones de `portal_lock.blocked_dimensions` no funcionan los portales
 {
   "portal_lock": {
     "blocked_dimensions": ["m:creativo", "m:creativo_nether"],
-    "allow_nether_portals": ["m:creativo", "m:creativo_nether"],
-    "message": "Los portales están desactivados en esta dimensión"
+    "message": "Los portales al end están desactivados en esta dimensión"
   },
   "creative": {
     "overworld": "m:creativo",
