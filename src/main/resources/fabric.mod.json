@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "server-tools",
+	"version": "${version}",
+	"name": "Server Tools",
+	"description": "Utilidades del servidor: comandos /creativo y /c para viajar entre survival y los mundos creativos, y bloqueo de portales por dimensión.",
+	"license": "MIT",
+	"environment": "server",
+	"entrypoints": {
+		"main": [
+			"me.server.servertools.ServerTools"
+		]
+	},
+	"mixins": [
+		"server-tools.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"breaks": {
+		"portal-lock": "*"
+	}
+}

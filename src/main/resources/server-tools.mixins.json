@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "me.server.servertools.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"EntityPortalMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
