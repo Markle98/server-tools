@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.EndPortalBlock;
 import net.minecraft.world.level.block.Portal;
 
 /**
- * Bloquea los portales del End y los End gateways en las dimensiones de portal_lock.blocked_dimensions.
+ * Bloquea los portales del End y los End gateways en las dimensiones de portal_lock.blocked_dimensions
  */
 public final class PortalLock {
 	private PortalLock() {
